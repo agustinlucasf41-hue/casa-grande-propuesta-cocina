@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="oscuro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cocina casa grande · layout</title>
+  <meta name="claude:search" content="Propuesta de cocina profesional para una cafetería: planta, maqueta 3D navegable y recorrido en primera persona, con los equipos que se pueden arrastrar para probar ubicaciones. Debajo, la lista de equipamiento y muebles y la de utensilios y menaje, cada una con su total, fotos, precios y enlaces de compra.">
+  <script type="module" crossorigin src="./assets/index-1xkcjywF.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Czbw7oWi.css">
+</head>
+<body>
+  <header class="top" id="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">CG</span>
+      <div>
+        <h1>Cocina casa grande</h1>
+        <p class="meta">Presupuesto y distribución · plano de la arquitecta (24-11-26) · medidas en cm</p>
+      </div>
+    </div>
+    <div class="row top-actions">
+      <input id="lay-name" aria-label="Nombre del layout" placeholder="nombre-del-layout" spellcheck="false">
+      <button id="lay-save">Guardar</button>
+      <select id="lay-list" aria-label="Layouts guardados"><option value="">Abrir layout…</option></select>
+      <button id="lay-new">Nuevo</button>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="btn" href="?clienta" target="_blank" title="Abre la propuesta en una vista limpia, solo para mirar">Vista clienta ↗</a>
+      <button id="tema" title="Cambiar entre tema oscuro y claro">☀ Claro</button>
+      <button id="deshacer" title="Ctrl+Z" disabled>↶ Deshacer</button>
+      <button id="respaldo" title="Descarga el layout como JSON">↓ Respaldo</button>
+      <label class="btn" title="Carga un respaldo JSON">↑ Importar<input id="importar" type="file" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="status" id="lay-status" role="status"></p>
+  </header>
+  <nav class="secciones" aria-label="Secciones">
+    <a href="#top">Inicio</a>
+    <a href="#planificar">Planificar</a>
+    <a href="#planificar" id="nav-cat">Catálogo</a>
+    <a href="#presupuesto">Presupuesto</a>
+    <a href="#normativa">Normativa</a>
+  </nav>
+
+  <section class="card" aria-labelledby="h-resumen">
+    <div class="card-head"><h2 id="h-resumen">Distribución del presupuesto</h2><span class="mute" id="n-items"></span></div>
+    <p class="mute sub">Participación de cada área en el total con precios disponibles.</p>
+    <div id="resumen" class="resumen"></div>
+  </section>
+
+  <section class="plan-card card" id="planificar" aria-labelledby="h-plan">
+    <div class="plan-col">
+      <div class="card-head plan-head">
+        <h2 id="h-plan">Distribución sobre el plano</h2>
+        <div class="views" role="group" aria-label="Vista">
+          <button data-v="planta" aria-pressed="true">2D</button>
+          <button data-v="maqueta" aria-pressed="false">Maqueta</button>
+          <button data-v="primera" aria-pressed="false">Primera persona</button>
+        </div>
+        <div class="tools" role="group" aria-label="Herramientas del plano">
+          <button data-t="mover" aria-pressed="true" title="Mover equipos y desplazar el plano">✥ Mover</button>
+          <button data-t="area" aria-pressed="false" title="Arrastra un rectángulo o marca puntos de un área libre">⬠ Área</button>
+          <button data-t="flujo" aria-pressed="false" title="Clic por cada punto; doble clic o Enter termina">↗ Flujos</button>
+          <select id="flow-tipo" aria-label="Tipo de flujo"></select>
+          <button data-t="linea" aria-pressed="false" title="Líneas de referencia sin flecha">⟋ Líneas</button>
+          <button data-t="nota" aria-pressed="false" title="Clic donde quieras dejar una nota">✎ Nota</button>
+          <button data-t="medir" aria-pressed="false" title="Clic en dos puntos para medir">📏 Medir</button>
+          <button id="cotas" aria-pressed="false" title="Muestra ancho y fondo de cada equipo">Cotas</button>
+          <button id="techo" aria-pressed="false" title="Maqueta: muestra u oculta el techo de la cocina (la losa a 2,4 m, que es el piso de la terraza interior)">Techo</button>
+          <input id="techoOp" type="range" min="0.1" max="1" step="0.05" value="1" title="Opacidad del techo (maqueta)" aria-label="Opacidad del techo" style="width:90px;vertical-align:middle">
+
+          <select id="capa" aria-label="Qué se mueve" title="Los bajos (piso) y los aéreos (pared) se mueven por separado: elige cuál agarrar cuando están uno sobre el otro">
+            <option value="todo">Mover: bajos y aéreos</option>
+            <option value="piso">Solo bajos (piso)</option>
+            <option value="elevado">Solo aéreos (pared)</option>
+          </select>
+          <button id="alambres" aria-pressed="true" title="Une cada tarjeta de «Equipos por sector» con su equipo">Alambres</button>
+          <button id="zoom-out" aria-label="Alejar">−</button>
+          <button id="zoom-in" aria-label="Acercar">+</button>
+        </div>
+      </div>
+      <div class="plan" data-modo="planta" data-tool="mover">
+        <svg id="svg" role="img" aria-label="Planta de la cocina" data-tool="mover"></svg>
+        <div id="selbar" class="selbar" hidden></div>
+        <div id="v3d" class="v3d">
+          <div class="cross" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p class="hud" role="status" hidden></p>
+          <div class="pausa" hidden>
+            <b>Clic para jugar</b>
+            <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> moverse · <kbd>Shift</kbd> correr · <kbd>Espacio</kbd> saltar · <kbd>C</kbd> agacharse · clic derecho apuntar</p>
+            <p><kbd>F</kbd> o clic agarra y suelta · <kbd>R</kbd> gira · <kbd>Tab</kbd> ficha · <kbd>Esc</kbd> pausa</p>
+          </div>
+          <label class="sens">Sensibilidad del mouse <input type="range" min="0.3" max="3" step="0.1" value="1"></label>
+          <div class="pad" aria-label="Mover">
+            <span></span><button data-k="f" aria-label="Avanzar">▲</button><span></span>
+            <button data-k="l" aria-label="Izquierda">◀</button><button data-k="b" aria-label="Retroceder">▼</button><button data-k="r" aria-label="Derecha">▶</button>
+          </div>
+        </div>
+        <p class="hint" data-for="planta">Arrastra para mover · la manija <b>↻</b> gira (<kbd>Shift</kbd> de a 15°) · <kbd>R</kbd> 90° · flechas 1 cm · <kbd>Supr</kbd> quita · rueda acerca · arrastra el fondo para desplazar · <kbd>Alt</kbd> sin imanes</p>
+        <p class="hint" data-for="area">Arrastra un rectángulo, o haz clic en cada vértice de un área libre y cierra con doble clic o <kbd>Enter</kbd> · <kbd>Esc</kbd> vuelve a mover</p>
+        <p class="hint" data-for="flujo">Clic en cada punto del recorrido · la línea se suaviza sola · <kbd>Shift</kbd> tramo recto · doble clic o <kbd>Enter</kbd> termina · <kbd>Esc</kbd> cancela</p>
+        <p class="hint" data-for="linea">Clic en cada punto de la línea · doble clic o <kbd>Enter</kbd> termina · <kbd>Esc</kbd> cancela</p>
+        <p class="hint" data-for="nota">Clic donde va la nota y escríbela</p>
+        <p class="hint" data-for="medir">Clic en el punto de inicio y en el final · <kbd>Esc</kbd> borra la medida</p>
+        <p class="hint" data-for="maqueta">Arrastra un equipo para moverlo (se pega a muros y equipos, no los atraviesa) · la perilla verde lo gira (<kbd>Shift</kbd> de a 15°) · arrastra el fondo para girar la vista · rueda acerca · clic derecho desplaza</p>
+        <p class="hint" data-for="primera"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> caminar · <kbd>Shift</kbd> correr · <kbd>Espacio</kbd> saltar · <kbd>C</kbd> agacharse · clic derecho apuntar · <kbd>F</kbd> agarra o suelta · <kbd>R</kbd> gira · <kbd>Esc</kbd> pausa</p>
+      </div>
+      <div class="plan-foot">
+        <div id="leyenda" class="leyenda"></div>
+        <details id="notas-box"><summary id="notas-sum">Anotaciones</summary><div id="notas"></div></details>
+        <div id="aviso-bar" class="aviso-bar" role="status"></div>
+      </div>
+    </div>
+    <aside class="sector-panel" aria-labelledby="h-ps">
+      <div class="card-head"><h2 id="h-ps">Equipos por sector</h2><span class="mute" id="n-ubic"></span></div>
+      <div class="panel-tabs" role="tablist">
+        <button id="tab-sector" role="tab" aria-selected="true">Por sector</button>
+        <button id="tab-prop" role="tab" aria-selected="false">Propiedades</button>
+        <button id="tab-cat" role="tab" aria-selected="false">+ Agregar</button>
+      </div>
+      <div id="por-sector" class="panel-list"></div>
+      <div id="prop" class="panel-list" hidden><div id="sel"><p class="mute">Haz clic en un equipo del plano.</p></div></div>
+      <div id="cat" class="panel-list" hidden></div>
+    </aside>
+  </section>
+
+  <section class="card ut-card" id="muebles" hidden></section>
+  <section class="card ut-card" id="utensilios" hidden></section>
+
+  <section class="card" id="presupuesto" aria-labelledby="h-lista">
+    <div class="card-head"><h2 id="h-lista">Lista y presupuesto</h2></div>
+    <div id="pres" class="pres"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card" aria-labelledby="h-avisos">
+      <h2 id="h-avisos">Avisos <span id="n-avisos" class="pill"></span></h2>
+      <label class="row inline">Pasillo hasta muro
+        <input id="aisle" type="number" min="40" max="250" step="5" value="90"> cm</label>
+      <label class="row inline">Entre máquinas
+        <input id="aisle-m" type="number" min="40" max="250" step="5" value="150"> cm</label>
+      <ul id="avisos" class="avisos"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="h-areas">
+      <h2 id="h-areas">Áreas, flujos y líneas</h2>
+      <div id="areas"></div>
+      <datalist id="sector-nombres">
+        <option value="Cuarto caliente"><option value="Cuarto frío"><option value="Despensa"><option value="Preelaboración">
+        <option value="Lavado"><option value="Recepción"><option value="Copería"><option value="Residuos"><option value="Doméstica">
+      </datalist>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card" id="normativa" aria-labelledby="h-norma">
+      <h2 id="h-norma">Normativa</h2>
+      <p class="mute">La app revisa automáticamente: más de 150 cm entre máquinas (requisitos SEREMI), campana que cubra la cocina y lavamanos en el sector de elaboración (guía de habilitación), y que ningún equipo tape ventanas o puertas.</p>
+      <details>
+        <summary>Revisar a mano (no es geometría de planta)</summary>
+        <ul class="check">
+          <li>Baños y vestidores del personal sin comunicación directa con la cocina, y sus puertas sin abrir hacia zonas de alimentos.</li>
+          <li>Desechos y plaguicidas en un lugar separado de la elaboración; los alimentos no aptos, en un espacio señalizado.</li>
+          <li>Zonas separadas para preparación, platos, recepción de vajilla sucia y lavado (puede ser por zonificación, sin muros).</li>
+          <li>Muros impermeables, lavables y de color claro hasta 1,8 m como mínimo. El modelo ya usa cerámica blanca.</li>
+          <li>Pisos antideslizantes, sin grietas, con pendiente a desagües; encuentro piso-muro redondeado.</li>
+          <li>Ventanas con malla anti vectores removible y alféizar en pendiente; rejillas de ventilación anticorrosivas.</li>
+          <li>Lámparas protegidas contra rotura sobre los alimentos.</li>
+          <li>Equipos de frío con termómetro.</li>
+          <li>Agua fría para lavar el local y los equipos; agua caliente o vapor para la vajilla. Lavamanos con jabón y secado higiénico.</li>
+          <li>Extintores según norma, con la base a no más de 1,3 m del suelo y señalizados.</li>
+          <li>Instalaciones de gas y eléctricas según SEC.</li>
+        </ul>
+        <p class="mute">Fuentes: requisitos SEREMI de Salud (Los Ríos) para locales de elaboración de alimentos; guía de habilitación de restaurantes (Sernatur Biobío, 2003); DS 977/96 (Reglamento Sanitario de los Alimentos) y DS 594/99 (lugares de trabajo). Lo valida la arquitecta y la SEREMI.</p>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="h-con">
+      <h2 id="h-con">Conexiones</h2>
+      <p class="mute" id="con-sum"></p>
+      <button id="csv">Exportar CSV para la arquitecta</button>
+    </section>
+  </div>
+  <svg id="wire" class="wire" aria-hidden="true"></svg>
+  <dialog id="ficha" class="ficha-dlg" aria-labelledby="ficha-t"></dialog>
+</body>
+</html>

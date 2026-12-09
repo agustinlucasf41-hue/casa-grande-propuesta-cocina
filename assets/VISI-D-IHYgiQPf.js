@@ -1,0 +1,1 @@
+import{t as e}from"./rolldown-runtime-P3Pd_6ND.js";var t=e({default:()=>n}),n=new URL(`VISI-D-BcNRvr98.glb`,import.meta.url).href;export{t as n,n as t};
